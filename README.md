@@ -2,6 +2,10 @@
 
 A Python agent for simultaneous 1v1 play on a wraparound grid. The shortest path to an apple can leave the snake trapped, so the agent also scores the space available after each move.
 
+![Match replay](demo.gif)
+
+Local replay against Greedy, seed 0. The game ended on turn 136.
+
 ## How it chooses a move
 
 1. Map legal moves for both snakes and identify cells the opponent can reach next.
