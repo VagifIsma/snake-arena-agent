@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Snake arena · Vagif Ismayilov</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1080px;background:#091424;color:#edf6ff;padding:5vw;font:16px/1.6 system-ui}small{font:12px monospace;letter-spacing:.16em;color:#73edce}h1{font-size:clamp(38px,5.6vw,72px);line-height:1.08;letter-spacing:-.055em;margin:22px 0 40px}main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(230px,1fr);gap:5%;align-items:start}canvas,#view{width:100%;background:#11253a;display:block;border:1px solid #29405b;border-radius:16px}canvas{touch-action:none}section{min-width:0}p{color:#b8cbe1}input,button,select{border:1px solid #3a5874;background:#162c44;color:inherit;padding:11px 14px;font:inherit;border-radius:9px;max-width:100%;margin:5px 3px 5px 0}button{cursor:pointer}button:hover{color:#73edce}button:first-of-type{background:#73edce;color:#102032;border-color:#73edce;font-weight:650}input[type=range]{display:block;width:100%;accent-color:#73edce}output{display:block;padding:16px 0;font:15px/1.7 monospace;color:#ffe395;white-space:pre-line;overflow-wrap:anywhere}#view{padding:18px;overflow-wrap:anywhere}img,video{max-width:100%}label{display:block}#view img{width:48%;margin:1%;border-radius:6px}a{color:#73edce}@media(max-width:690px){main{display:block}section{margin-top:20px}h1{margin:14px 0 20px}}
+</style><small>VAGIF ISMAYILOV　 /　 PYTHON　 /　 PLAYER VS AGENT</small><h1>Snake arena</h1>
+<main><canvas id="board" width="640" height="640"></canvas><section><p>You are mint. The agent is coral. Collect golden apples and wrap around the edges. Use arrow keys or the buttons to steer.</p><button id="play">Start</button><button id="step">Step</button><button id="new">Reset</button><div id="arrows"><button>↑</button><button>→</button><button>↓</button><button>←</button></div><label>Turn interval<input type="range" min="90" max="630" id="speed" value="310"></label><output id="status" aria-live="polite"></output></section></main>
+<script>
+const $=id=>document.getElementById(id),statusText=text=>$("status").textContent=text;
+const board=$("board"),ctx=board?.getContext("2d");
+async function data(args){
+ const r=await fetch("/data?"+new URLSearchParams(args),{headers:{"X-Demo":"local"}});
+ if(!r.ok)throw Error("Could not load this example. Check the local server.");
+ return r.json();
+}
+window.addEventListener("unhandledrejection",e=>statusText(e.reason.message));
+
+let playing=false, moving=false, direction=-1,done=false, timer;
+function play(on){playing=on;clearTimeout(timer);$("play").textContent=on?"Pause":"Start";if(on&&!moving)tick(false)}
+async function tick(reset){
+ if(moving||done&&!reset)return;
+ moving=true;const turn=direction;direction=-1;
+ try{
+ const g=await data({reset:+reset,turn});done=g.done;
+ ctx.clearRect(0,0,640,640);
+ for(let i=0;i<50;i++){
+ for(let j=0;j<50;j++){
+ let v=g.grid[i][j];ctx.fillStyle=["#14293e","#bcffed","#51ddbc","#ffe0d7","#ed826b","#ffd463"][v];
+ ctx.fillRect(j*12.8,i*12.8,12,12)
+ }}
+ statusText("Turn "+g.step+"   /   You "+g.me+"   /   AI "+g.ai+(done?"\n"+(g.winner===1?"You win":g.winner===2?"Agent wins":"Draw"):""));
+ if(done)play(false)
+ }catch(e){play(false);statusText(e.message)}
+ finally{moving=false;if(playing)timer=setTimeout(()=>tick(false),+$("speed").value)}
+}
+$("play").onclick=()=>{if(!done)play(!playing)};$("step").onclick=()=>{play(false);tick(false)};
+$("new").onclick=async()=>{play(false);while(moving)await new Promise(r=>setTimeout(r,30));direction=-1;tick(true)};
+Array.from($("arrows").children).forEach((b,i)=>b.onclick=()=>{direction=i;if(!playing)tick(false)});
+window.onkeydown=e=>{const i=["ArrowUp","ArrowRight","ArrowDown","ArrowLeft"].indexOf(e.key);if(i>=0){e.preventDefault();direction=i;if(!playing&&!e.repeat)tick(false)}};
+tick(true)
+</script></html>

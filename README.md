@@ -2,6 +2,10 @@
 
 A Python agent for simultaneous 1v1 play on a wraparound grid. The shortest path to an apple can leave the snake trapped, so the agent also scores the space available after each move.
 
+## Interactive demo
+
+Install the requirements and put the Snake Arena starter root on PYTHONPATH so Python can import src.agent and src.game. Run `python demo.py` here and open [Snake Arena](http://127.0.0.1:8783/). Steer with the arrow keys or advance one turn at a time. The original game engine runs locally. One browser session at a time shares a single match.
+
 ![Match replay](demo.gif)
 
 Local replay against Greedy, seed 0. The game ended on turn 136.
