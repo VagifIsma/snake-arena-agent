@@ -23,3 +23,22 @@ python evaluate.py
 ```
 
 The agent won 10 of 10 games against the supplied greedy baseline on seeds 0 through 4, playing each seed from both sides. The harness runs the game engine directly without tournament timeout enforcement. These results describe one opponent and five starting layouts.
+
+## Architecture
+
+~~~mermaid
+flowchart TD
+    Engine[SnakeGame] --> Obs[Player observation]
+    Obs --> Legal[Wraparound moves]
+    Obs --> Threat[Opponent reach and length]
+    Legal --> Space[Bounded flood fill]
+    Space --> Score[Score space, risk and apples]
+    Threat --> Score
+    Score --> Action[Chosen direction]
+    Action --> Engine
+    Rival[Second player] --> Engine
+~~~
+
+## License
+
+[MIT](LICENSE) for the author’s original contributions only. This permission applies only to original material owned by Vagif Ismayilov. It does not cover other contributors' work, third-party code, competition frameworks, datasets, models, artwork or external services. Their respective terms continue to apply.
